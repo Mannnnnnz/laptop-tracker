@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Department Dashboard — Laptop Assignment Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* localStorage unavailable — fall back to light */ }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme-switch.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <div class="wrap">
+
+        <div class="brand-row">
+            <div class="brand-row">
+                <img class="brand-logo-img" src="assets/nsw.png" width="60px" height="40px" alt="NSW Automation">
+                <span class="brand-name">NSW Automation Sdn. Bhd.</span>
+            </div>
+        </div>
+
+        <div class="user-bar" id="userBar"></div>
+
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Overview · By department</p>
+                <h1>Department Dashboard</h1>
+                <p>Laptop deployment status, asset tags, and contacts, grouped by department.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-ghost" href="index.html" style="text-decoration:none;">← Back to tracker</a>
+                <a class="btn btn-ghost" href="orgchart.html" style="text-decoration:none;">Organization Chart</a>
+                <a class="btn btn-ghost" href="maintenance.html" style="text-decoration:none;">Maintenance</a>
+            </div>
+        </div>
+
+        <div class="dash-summary" id="dashSummary"></div>
+
+        <div class="filters">
+            <input type="text" id="dashSearchInput" placeholder="Search name, email, asset tag, department…">
+            <button class="filter-clear" id="dashClearFilter" style="display:none;">Clear search</button>
+        </div>
+
+        <div class="dept-chart-card">
+            <h3>Employees by department <span class="chart-hint">— click a bar to jump to that department</span>
+            </h3>
+            <div class="chart-bars-row" id="deptChart"></div>
+        </div>
+
+        <div id="dashboardContent"></div>
+
+        <div class="app-footer">
+            © 2026 NSW Automation Sdn. Bhd. · Internal use only
+        </div>
+
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

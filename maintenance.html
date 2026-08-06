@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Maintenance History — Laptop Assignment Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* localStorage unavailable — fall back to light */ }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme-switch.css">
+    <link rel="stylesheet" href="css/maintenance.css">
+</head>
+
+<body>
+    <div class="wrap">
+
+        <div class="brand-row">
+            <img class="brand-logo-img" src="assets/nsw.png" width="60px" height="40px" alt="NSW Automation">
+            <span class="brand-name">NSW Automation Sdn. Bhd.</span>
+        </div>
+
+        <div class="user-bar" id="userBar"></div>
+
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Overview · Assets</p>
+                <h1>Maintenance History</h1>
+                <p>Service records per laptop — repairs, upgrades, and preventive maintenance, by asset tag.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;">Dashboard</a>
+                <a class="btn btn-ghost" href="orgchart.html" style="text-decoration:none;">Organization Chart</a>
+                <a class="btn btn-ghost" href="index.html" style="text-decoration:none;">← Back to tracker</a>
+                <button class="btn btn-primary" id="addMaintenanceBtn" style="display:none;">+ Add record</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="maintSearchInput" placeholder="Search asset tag, technician, description…">
+            <select id="maintTypeFilter">
+                <option value="">All types</option>
+            </select>
+            <select id="maintStatusFilter">
+                <option value="">All statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+            <button class="filter-clear" id="maintClearFilters">Clear filters</button>
+        </div>
+
+        <div class="table-card">
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Asset tag</th>
+                            <th>Type</th>
+                            <th>Technician</th>
+                            <th>Cost</th>
+                            <th>Status</th>
+                            <th>Description</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintTableBody"></tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="maintEmptyState" style="display:none;">
+                <div class="display">No maintenance records yet</div>
+                <div>Add a record to start tracking laptop service history.</div>
+            </div>
+        </div>
+
+        <div class="app-footer">
+            © 2026 NSW Automation Sdn. Bhd. · Internal use only
+        </div>
+
+    </div>
+
+    <!-- Add/Edit maintenance record modal (IT only) -->
+    <div class="overlay" id="maintFormOverlay">
+        <div class="modal">
+            <div class="modal-head">
+                <h2 id="maintFormTitle">Add maintenance record</h2>
+                <button id="closeMaintFormModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label>Asset tag <span class="req">*</span></label>
+                    <input type="text" id="maint_assetTag" list="maintAssetTagList" placeholder="e.g. LT-2026-014">
+                    <datalist id="maintAssetTagList"></datalist>
+                </div>
+                <div class="field">
+                    <label>Maintenance date <span class="req">*</span></label>
+                    <input type="date" id="maint_date">
+                </div>
+                <div class="field">
+                    <label>Type</label>
+                    <select id="maint_type"></select>
+                </div>
+                <div class="field">
+                    <label>Status</label>
+                    <select id="maint_status">
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Technician</label>
+                    <input type="text" id="maint_technician" placeholder="e.g. John from IT">
+                </div>
+                <div class="field">
+                    <label>Cost (optional)</label>
+                    <input type="number" id="maint_cost" min="0" step="0.01" placeholder="e.g. 150.00">
+                </div>
+                <div class="field full">
+                    <label>Description</label>
+                    <textarea id="maint_description" placeholder="What was done…"></textarea>
+                </div>
+                <div class="field full">
+                    <label>Attachment (optional — JPG, PNG, WEBP, or PDF)</label>
+                    <input type="file" id="maint_attachment" accept="image/*,application/pdf">
+                    <div id="maint_attachmentCurrent" class="maint-attachment-current"></div>
+                </div>
+                <div class="field full">
+                    <label>Notes</label>
+                    <textarea id="maint_notes" placeholder="Anything else worth recording…"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="cancelMaintFormBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveMaintFormBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Per-laptop timeline modal -->
+    <div class="overlay" id="maintTimelineOverlay">
+        <div class="modal detail-modal">
+            <div class="modal-head">
+                <h2 id="maintTimelineTitle">Timeline</h2>
+                <button id="closeMaintTimelineModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" style="grid-template-columns:1fr;">
+                <div class="maint-timeline" id="maintTimelineList"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="maintTimelineDoneBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/maintenance.js"></script>
+</body>
+
+</html>

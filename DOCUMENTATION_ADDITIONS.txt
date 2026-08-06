@@ -1,0 +1,78 @@
+====================================================================
+Append to DOCUMENTATION.md as a new "## 20. Organization Chart" section
+(after §19 Known limitations, or renumber to taste):
+====================================================================
+
+## 20. Organization Chart
+
+`orgchart.html` (+ `js/orgchart.js`, `css/orgchart.css`) is a third
+read-only-ish page (view-only for HR, structure-editable for IT) showing
+the company hierarchy as a tree, with each department's staff drilled in
+from the same assignment data the tracker and dashboard use.
+
+**Two independent data sources, joined at read time — not in the
+database:**
+- `org_departments` table (new, via `sql/migration_v5.sql`) — the
+  hierarchy itself: `id`, `name`, `parent_id` (self-referencing FK,
+  `ON DELETE CASCADE`), `manager_name`, `sort_order`. Manually maintained
+  by IT via `api/org_chart.php`.
+- `assignments.department` — the existing free-text field, unchanged.
+
+A department node's staff list is every assignment record whose
+`department` matches that node's `name` (trimmed, case-insensitive
+string compare — `normDeptName()` in `js/orgchart.js`). There is
+**no foreign key** between the two tables, deliberately — same reasoning
+as the Laptop Pool (§18): forcing them into strict sync would mean either
+migrating every existing assignment's free-text department into IDs (a
+real data-cleanup project) or silently breaking staff counts the moment
+someone typos a department name in the assignment form. The tradeoff:
+if a department node's name doesn't exactly match what's typed on
+assignment records, that node will show 0 staff — the empty state in
+`renderOrgDetail()` says as much rather than failing silently.
+
+**Structure editing (add/edit/delete nodes) is IT only**
+(`require_role('IT')` in `api/org_chart.php`, same as Trash and the
+Laptop Pool) — HR can view the whole tree and drill into any
+department's staff, but sees no edit controls. Deleting a node cascades
+to its descendants (enforced by the `ON DELETE CASCADE` FK); the client
+confirms this explicitly, showing the descendant count, before sending
+the request — same "deletion is always explicit" rule as everywhere else
+in this app (SKILL.md rule 7).
+
+**Cycle prevention:** `api/org_chart.php`'s `PUT` handler walks up from a
+proposed new parent before saving and rejects the change if it would make
+a node its own ancestor (you can't drag "Operations" under
+"Operations - Production" if the latter is already under the former).
+The client also pre-filters the parent dropdown to exclude a node and its
+own descendants, but — same pattern as everywhere else in this app — the
+server check is the one that actually matters.
+
+**Headcount numbers:** the badge next to each tree node is the *total*
+staff count including all sub-departments (`totalStaffCount()`, recursive);
+the detail panel's "Staff in this department" count is *direct* staff only
+(exact name match, not descendants). This mirrors how the department
+dashboard (§9) already separates "this department" from "everything
+grouped under it."
+
+Doesn't load `modal.js`/`rowActions.js`/`csv.js`/etc., same reasoning as
+`dashboard.html` (§9) — only `state.js`, `auth.js`, and `render.js` (for
+`avatarHTML()`) are reused, plus `dashboard.css` for the staff card
+styles (`.person-card`/`.dept-grid`/`.dept-badge`) so they don't get
+redefined in a second place.
+
+====================================================================
+Append to SKILL.md's "Full reference" list at the bottom:
+====================================================================
+...the Laptop Pool feature (§17), and known limitations (§18) — add:
+"the Organization Chart (§20)"
+
+====================================================================
+Add to README.md's setup steps (step 2, after the migration_v4 line):
+====================================================================
+then `sql/migration_v5.sql` (Organization Chart).
+
+====================================================================
+Add to README.md's folder structure or DB setup mention if desired —
+optional, the migration_v5 line above is the only functionally necessary
+addition.
+====================================================================

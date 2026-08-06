@@ -1,0 +1,158 @@
+/* css/maintenance.css — Maintenance History page.
+   Reuses .table-card / table / .filters / .row-actions / .icon-btn /
+   .modal / .detail-modal / .notes-empty from styles.css. This file adds
+   status badges (same 4-accent rule, §8) and the vertical timeline used
+   in the per-laptop history modal.
+*/
+
+.mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+}
+
+.asset-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.asset-link:hover {
+    color: var(--accent-hover);
+}
+
+.badge-maint {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+}
+
+.badge-maint-pending {
+    background: var(--warn-soft);
+    color: var(--warn);
+}
+
+.badge-maint-progress {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.badge-maint-completed {
+    background: var(--good-soft);
+    color: var(--good);
+}
+
+.badge-maint-cancelled {
+    background: var(--surface-alt);
+    color: var(--ink-faint);
+}
+
+.maint-attachment-current {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+}
+
+.maint-attachment-current a {
+    color: var(--accent);
+}
+
+/* Vertical timeline (per-laptop history modal) */
+.maint-timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+.maint-timeline-item {
+    display: flex;
+    gap: 14px;
+}
+
+.maint-timeline-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 14px;
+}
+
+.maint-timeline-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--accent-soft);
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.maint-timeline-line {
+    flex: 1;
+    width: 2px;
+    background: var(--border);
+    margin: 2px 0;
+}
+
+.maint-timeline-body {
+    padding-bottom: 22px;
+    min-width: 0;
+    flex: 1;
+}
+
+.maint-timeline-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    margin-bottom: 2px;
+}
+
+.maint-timeline-title {
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.maint-timeline-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+}
+
+.maint-timeline-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-faint);
+}
+
+.maint-timeline-meta a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.maint-timeline-meta a:hover {
+    text-decoration: underline;
+}
+
+.maint-timeline-notes {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-style: italic;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+}

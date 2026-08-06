@@ -1,0 +1,36 @@
+/* css/licenses.css — Software License Management page.
+   Reuses .table-card / table / .filters / .row-actions / .icon-btn from
+   styles.css — this file only adds the status badge colors, which follow
+   the app's existing 4-accent rule (§8): green=OK, orange=Low, red=None.
+*/
+
+.mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+}
+
+.badge-lic {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.badge-lic-ok {
+    background: var(--good-soft);
+    color: var(--good);
+}
+
+.badge-lic-low {
+    background: var(--warn-soft);
+    color: var(--warn);
+}
+
+.badge-lic-none {
+    background: var(--danger-soft);
+    color: var(--danger);
+}

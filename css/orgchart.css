@@ -1,0 +1,211 @@
+/* css/orgchart.css — Organization Chart page.
+   Reuses .dept-grid / .person-card / .dept-badge from dashboard.css for
+   the staff cards (same visual language as the department dashboard) —
+   this file only adds the tree + detail-panel layout that's unique to
+   this page. Same 4-accent-color rule as the rest of the app (§8) —
+   nothing new here, just var(--accent)/var(--good)/var(--warn)/var(--danger).
+*/
+
+.org-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .org-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.org-tree-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 16px 18px;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.org-tree-card h3 {
+    font-size: 12px;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+.org-tree-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.org-tree-list.nested {
+    padding-left: 16px;
+    border-left: 1px dashed var(--border);
+    margin-left: 8px;
+}
+
+.org-tree-item {
+    margin: 2px 0;
+}
+
+.org-node-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink);
+    transition: background .12s;
+}
+
+.org-node-row:hover {
+    background: var(--surface-alt);
+}
+
+.org-node-row.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.org-node-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.org-node-count {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    background: var(--surface-alt);
+    padding: 1px 7px;
+    border-radius: 99px;
+}
+
+.org-node-row.active .org-node-count {
+    background: var(--accent);
+    color: #fff;
+}
+
+.org-detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    min-height: 300px;
+}
+
+.org-detail-empty {
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    padding: 40px 10px;
+    text-align: center;
+}
+
+.org-detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.org-detail-head h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+}
+
+.org-detail-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+.org-detail-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.org-detail-actions .btn {
+    padding: 7px 13px;
+    font-size: 12.5px;
+}
+
+.org-subdept-list {
+    margin-bottom: 20px;
+}
+
+.org-subdept-list h4,
+.org-staff-list h4 {
+    font-size: 11px;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--ink-soft);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.org-staff-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1px 8px;
+    border-radius: 99px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.org-subdept-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.org-subdept-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: border-color .12s, background .12s;
+}
+
+.org-subdept-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.org-subdept-chip span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-faint);
+}

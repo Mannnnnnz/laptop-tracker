@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Laptop Assignment System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* localStorage unavailable — fall back to light */ }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme-switch.css">
+</head>
+
+<body>
+    <div class="wrap">
+
+        <div class="brand-row">
+            <img class="brand-logo-img" src="assets/nsw.png" width="60px" height="40px" alt="NSW Automation">
+            <span class="brand-name">NSW Automation Sdn. Bhd.</span>
+        </div>
+
+        <div class="user-bar" id="userBar"></div>
+
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Onboarding · Offboarding </p>
+                <h1>Laptop Assignment System </h1>
+                <p>Log New-Hire Laptop Setup and Track Prepare / Deploy status through the year.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;">Dashboard</a>
+                <a class="btn btn-ghost" href="orgchart.html" style="text-decoration:none;">Organization Chart</a>
+                <a class="btn btn-ghost" href="maintenance.html" style="text-decoration:none;">Maintenance</a>
+                <button class="btn btn-ghost" id="inventoryBtn">💻 Laptop Pool<span class="trash-count-badge"
+                        id="inventoryCount" style="display:none;"></span></button>
+                <button class="btn btn-ghost" id="trashBtn">🗑 Trash<span class="trash-count-badge" id="trashCount"
+                        style="display:none;"></span></button>
+                <button class="btn btn-ghost" id="importBtn">Import CSV</button>
+                <input type="file" id="importFile" accept=".csv,text/csv" style="display:none;">
+                <button class="btn btn-ghost" id="exportBtn">Export CSV</button>
+                <button class="btn btn-primary" id="addBtn">+ New assignment</button>
+            </div>
+        </div>
+
+        <div class="stats" id="statsRow"></div>
+
+        <div class="attention-card">
+            <div class="attention-head">
+                <h3>Needs attention</h3>
+                <span class="attn-count" id="attnCount">0</span>
+            </div>
+            <div class="attn-list" id="attnList"></div>
+
+            <div class="notes-section">
+                <div class="notes-head">
+                    <h4>General notes</h4>
+                    <button class="notes-add-btn" id="addNoteBtn">+ Add note</button>
+                </div>
+                <div class="notes-list" id="notesList"></div>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-head">
+                <h3>Onboarding by month</h3>
+                <div class="year-switcher">
+                    <button id="prevYearBtn" aria-label="Previous year" title="Previous year">‹</button>
+                    <span id="monthStripYearLabel"></span>
+                    <button id="nextYearBtn" aria-label="Next year" title="Next year">›</button>
+                </div>
+                <button id="clearMonthFilter">Show all months</button>
+            </div>
+            <div class="month-strip" id="monthStrip"></div>
+        </div>
+
+        <div class="upcoming-card">
+            <div class="upcoming-head">
+                <h3>Upcoming joiners</h3>
+                <span id="upcomingCount"></span>
+            </div>
+            <div class="upcoming-strip" id="upcomingStrip"></div>
+            <div class="upcoming-table-wrap" id="upcomingTableWrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Join date</th>
+                            <th>Days left</th>
+                            <th>Month/Year</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Status</th>
+                            <th>Laptop</th>
+                            <th>License</th>
+                        </tr>
+                    </thead>
+                    <tbody id="upcomingTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search name, asset tag, department…">
+            <select id="deptFilter">
+                <option value="">All departments</option>
+            </select>
+            <select id="licenseFilter">
+                <option value="">All licenses</option>
+                <option value="Basic">Basic</option>
+                <option value="Standard">Standard</option>
+            </select>
+            <select id="statusFilter">
+                <option value="">All statuses</option>
+                <option value="pending-prepare">Prepare pending</option>
+                <option value="pending-deploy">Deploy pending</option>
+                <option value="complete">Fully deployed</option>
+            </select>
+            <button class="filter-clear" id="clearFilters">Clear filters</button>
+            <button class="filter-clear" id="showAllStaffBtn" style="display:none;">Showing upcoming joiners only — Show
+                all staff</button>
+        </div>
+
+        <div class="bulk-bar" id="bulkBar" style="display:none;"></div>
+
+        <div class="table-card">
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="select-col"><input type="checkbox" id="selectAllCheckbox"
+                                    title="Select all on this page"></th>
+                            <th>Join date</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Asset tag</th>
+                            <th>License</th>
+                            <th>Software</th>
+                            <th>Prepare</th>
+                            <th>Deploy</th>
+                            <th>Remark</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <div class="display">No assignments yet</div>
+                <div>Add your first onboarding record to start tracking.</div>
+            </div>
+            <div class="pagination-bar" id="paginationBar"></div>
+        </div>
+
+        <div class="app-footer">
+            © 2026 NSW Automation Sdn. Bhd. · Internal use only
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div class="overlay" id="overlay">
+        <div class="modal">
+            <div class="modal-head">
+                <h2 id="modalTitle">New assignment</h2>
+                <button id="closeModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">Employee</div>
+                <div class="field full">
+                    <label>Photo</label>
+                    <div class="photo-dropzone" id="photoDropzone" tabindex="0" role="button"
+                        aria-label="Upload employee photo — click or drag and drop an image here">
+                        <div class="photo-dropzone-preview" id="photoPreview">
+                            <svg class="photo-dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                <circle cx="9" cy="9" r="1.75"></circle>
+                                <path d="M21 15l-5-5-9 9"></path>
+                            </svg>
+                        </div>
+                        <div class="photo-dropzone-text">
+                            <strong>Click to upload</strong> or drag and drop
+                            <span>JPG, PNG or WEBP</span>
+                        </div>
+                        <input type="file" id="f_photo" accept="image/*" class="photo-dropzone-input">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Employee ID</label>
+                    <input type="text" id="f_employeeId" placeholder="e.g. EMP-0231">
+                </div>
+                <div class="field">
+                    <label>Name <span class="req">*</span></label>
+                    <input type="text" id="f_name" placeholder="Full name">
+                </div>
+                <div class="field">
+                    <label>Position</label>
+                    <input type="text" id="f_position" placeholder="e.g. Network Engineer">
+                </div>
+                <div class="field">
+                    <label>Level</label>
+                    <select id="f_level">
+                        <option value="">— Select level —</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Department</label>
+                    <input type="text" id="f_department" list="deptList" placeholder="e.g. R&D">
+                    <datalist id="deptList"></datalist>
+                </div>
+                <div class="field">
+                    <label>Reporting manager</label>
+                    <select id="f_reportingManager">
+                        <option value="">— Select manager —</option>
+                        <option value="KS Boo">KS Boo</option>
+                        <option value="KN Boo">KN Boo</option>
+                        <option value="Dr. CH Lee">Dr. CH Lee</option>
+                        <option value="Junizah">Junizah</option>
+                        <option value="Shahmi">Shahmi</option>
+                        <option value="Zainal">Zainal</option>
+                        <option value="Mohamad Razi Hafizhat">Mohamad Razi Hafizhat</option>
+                        <option value="Hee Wei Ken">Hee Wei Ken</option>
+                        <option value="Wong Zhen An">Wong Zhen An</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <div class="email-domain-field">
+                        <input type="text" id="f_emailUser" placeholder="e.g. john.tan" autocapitalize="off"
+                            autocorrect="off" spellcheck="false">
+                        <span class="email-domain-suffix">@nswautomation.com</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Phone number</label>
+                    <input type="text" id="f_phone" placeholder="e.g. 012-3456789">
+                </div>
+                <div class="field">
+                    <label>Employment status</label>
+                    <select id="f_status">
+                        <option value="Active">Active</option>
+                        <option value="Incoming">Incoming</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Resigned">Resigned</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Date join <span class="req">*</span></label>
+                    <input type="date" id="f_dateJoin">
+                </div>
+
+                <div class="form-section">Laptop &amp; software</div>
+                <div class="field full">
+                    <label class="toggle" style="text-transform:none;font-size:13.5px;color:var(--ink);">
+                        <input type="checkbox" id="f_laptopRequired" style="width:auto;"> Laptop required for this
+                        employee
+                    </label>
+                </div>
+                <div class="field full" id="poolFieldWrap">
+                    <label>Assign from available pool</label>
+                    <select id="f_poolLaptop">
+                        <option value="">— Enter asset tag manually —</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Asset tag</label>
+                    <input type="text" id="f_assetTag" placeholder="e.g. LT-2026-014">
+                </div>
+                <div class="field">
+                    <label>License</label>
+                    <select id="f_license">
+                        <option value="Basic">Basic</option>
+                        <option value="Standard">Standard</option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <label>Software needed</label>
+                    <div class="checks" id="softwareChecks"></div>
+                </div>
+                <div class="field full">
+                    <label>Prepare / Deploy status</label>
+                    <div class="toggle-row">
+                        <label class="toggle"><input type="checkbox" id="f_prepared"> Prepared</label>
+                        <label class="toggle"><input type="checkbox" id="f_deployed"> Deployed</label>
+                    </div>
+                </div>
+
+                <div class="form-section">Offboarding (if resigned)</div>
+                <div class="field full">
+                    <label class="toggle" style="text-transform:none;font-size:13.5px;color:var(--ink);">
+                        <input type="checkbox" id="f_returned" style="width:auto;"> Laptop returned / reclaimed
+                    </label>
+                </div>
+                <div class="field">
+                    <label>Return condition</label>
+                    <select id="f_returnCondition">
+                        <option value="">—</option>
+                        <option value="Good">Good</option>
+                        <option value="Minor issues">Minor issues</option>
+                        <option value="Damaged">Damaged</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Return date</label>
+                    <input type="date" id="f_returnDate">
+                </div>
+                <div class="field full">
+                    <label class="toggle" style="text-transform:none;font-size:13.5px;color:var(--ink);">
+                        <input type="checkbox" id="f_offboardingDone" style="width:auto;"> Offboarding status: Done
+                        (unchecked = Not Yet)
+                    </label>
+                </div>
+
+                <div class="field full">
+                    <label>Remark</label>
+                    <textarea id="f_remark" placeholder="Notes, blockers, special requests…"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveBtn">Save assignment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail modal -->
+    <div class="overlay" id="detailOverlay">
+        <div class="modal detail-modal">
+            <div class="modal-head">
+                <h2>Employee profile</h2>
+                <button id="closeDetail" aria-label="Close">&times;</button>
+            </div>
+            <div class="detail-hero">
+                <div class="detail-avatar" id="detailAvatar"></div>
+                <div>
+                    <h2 id="d_name"></h2>
+                    <div class="d-sub" id="d_positionDept"></div>
+                    <div class="detail-badges" id="d_badges"></div>
+                </div>
+            </div>
+            <div class="detail-grid">
+                <div class="d-item"><span class="d-label">Employee ID</span><span class="d-value"
+                        id="d_employeeId"></span></div>
+                <div class="d-item"><span class="d-label">Level</span><span class="d-value" id="d_level"></span></div>
+                <div class="d-item"><span class="d-label">Reporting manager</span><span class="d-value"
+                        id="d_manager"></span></div>
+                <div class="d-item"><span class="d-label">Join date</span><span class="d-value" id="d_dateJoin"></span>
+                </div>
+                <div class="d-item"><span class="d-label">Email</span><span class="d-value" id="d_email"></span></div>
+                <div class="d-item"><span class="d-label">Phone</span><span class="d-value" id="d_phone"></span></div>
+                <div class="d-item"><span class="d-label">Laptop</span><span class="d-value" id="d_laptop"></span></div>
+                <div class="d-item"><span class="d-label">License</span><span class="d-value" id="d_license"></span>
+                </div>
+                <div class="d-item full"><span class="d-label">Software</span><span class="d-value"
+                        id="d_software"></span></div>
+                <div class="d-item"><span class="d-label">Prepare status</span><span class="d-value"
+                        id="d_prepared"></span></div>
+                <div class="d-item"><span class="d-label">Deploy status</span><span class="d-value"
+                        id="d_deployed"></span></div>
+                <div class="d-item full" id="d_offboardWrap"><span class="d-label">Offboarding</span><span
+                        class="d-value" id="d_offboard"></span></div>
+                <div class="d-item full" id="d_remarkWrap"><span class="d-label">Remark</span><span class="d-value"
+                        id="d_remark"></span></div>
+            </div>
+            <div class="detail-foot">
+                <button class="btn btn-danger" id="detailDeleteBtn">Delete</button>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-ghost" id="detailReclaimBtn" style="display:none;">Mark laptop
+                        returned</button>
+                    <button class="btn btn-ghost" id="detailReturnToPoolBtn" style="display:none;">Return to
+                        pool</button>
+                    <button class="btn btn-ghost" id="detailCloseBtn">Close</button>
+                    <button class="btn btn-warning" id="detailEditBtn">Edit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit note modal -->
+    <div class="overlay" id="noteOverlay">
+        <div class="modal note-modal">
+            <div class="modal-head">
+                <h2 id="noteModalTitle">Add note</h2>
+                <button id="closeNoteModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" style="grid-template-columns:1fr;">
+                <div class="field full">
+                    <label>Note</label>
+                    <textarea id="noteMessage"
+                        placeholder="e.g. Waiting on procurement approval for 3 laptops…"></textarea>
+                </div>
+                <div class="field full">
+                    <label>Severity</label>
+                    <select id="noteSeverity">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="cancelNoteBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveNoteBtn">Save note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trash modal -->
+    <div class="overlay" id="trashOverlay">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>Trash</h2>
+                <button id="closeTrashModal" aria-label="Close">&times;</button>
+            </div>
+            <div style="padding:0 24px;">
+                <p style="font-size:12.5px;color:var(--ink-faint);margin:14px 0 0;">Deleted records stay here until
+                    restored or permanently deleted.</p>
+            </div>
+            <div class="modal-body" style="grid-template-columns:1fr;">
+                <div class="trash-list" id="trashList"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="trashDoneBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laptop Pool: list of available/assigned laptops -->
+    <div class="overlay" id="inventoryOverlay">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>Laptop Pool</h2>
+                <button id="closeInventoryModal" aria-label="Close">&times;</button>
+            </div>
+            <div style="padding:0 24px;">
+                <p style="font-size:12.5px;color:var(--ink-faint);margin:14px 0 0;">Laptops available to assign to
+                    new joiners — typically freed up when a resigned employee's laptop is returned. Use "Return to
+                    pool" on a resigned employee's profile to add one here quickly.</p>
+            </div>
+            <div class="modal-body" style="grid-template-columns:1fr;">
+                <div class="inventory-list" id="inventoryList"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="inventoryDoneBtn">Close</button>
+                <button class="btn btn-primary" id="addInventoryBtn">+ Add laptop</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laptop Pool: add/edit a single laptop (nested over the list modal) -->
+    <div class="overlay" id="inventoryFormOverlay">
+        <div class="modal note-modal">
+            <div class="modal-head">
+                <h2 id="invFormTitle">Add laptop to pool</h2>
+                <button id="closeInventoryFormModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" style="grid-template-columns:1fr 1fr;">
+                <div class="field full">
+                    <label>Asset tag <span class="req">*</span></label>
+                    <input type="text" id="inv_assetTag" placeholder="e.g. LT-2025-041">
+                </div>
+                <div class="field full">
+                    <label>Model (optional)</label>
+                    <input type="text" id="inv_model" placeholder="e.g. Dell Latitude 5420">
+                </div>
+                <div class="field">
+                    <label>License</label>
+                    <select id="inv_license">
+                        <option value="Basic">Basic</option>
+                        <option value="Standard">Standard</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Condition</label>
+                    <select id="inv_condition">
+                        <option value="Good">Good</option>
+                        <option value="Minor issues">Minor issues</option>
+                        <option value="Damaged">Damaged</option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <label>Note (optional)</label>
+                    <input type="text" id="inv_sourceNote" placeholder="e.g. Returned from Tan Wei Jian (Finance)">
+                </div>
+                <div class="field full">
+                    <label>Warranty expiry (optional)</label>
+                    <input type="date" id="inv_warrantyExpiry">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="cancelInventoryFormBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveInventoryFormBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts: order matters — state first, main last -->
+    <script src="js/theme.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/rowActions.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/detail.js"></script>
+    <script src="js/notes.js"></script>
+    <script src="js/trash.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/bulkActions.js"></script>
+    <script src="js/realtime.js"></script>
+    <script src="js/csv.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

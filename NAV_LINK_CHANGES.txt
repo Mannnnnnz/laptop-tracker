@@ -1,0 +1,13 @@
+Add this link to the topbar-actions in BOTH index.html and dashboard.html
+(next to the existing "Dashboard" / "Laptop Pool" buttons):
+
+    <a class="btn btn-ghost" href="orgchart.html" style="text-decoration:none;">Org Chart</a>
+
+index.html — insert right after the existing:
+    <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;">Dashboard</a>
+
+dashboard.html — insert right after:
+    <a class="btn btn-ghost" href="index.html" style="text-decoration:none;">← Back to tracker</a>
+
+That's the only change needed in either file — orgchart.html already links
+back to both.

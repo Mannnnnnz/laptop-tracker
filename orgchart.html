@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Organization Chart — Laptop Assignment Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { /* localStorage unavailable — fall back to light */ }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme-switch.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/orgchart.css">
+</head>
+
+<body>
+    <div class="wrap">
+
+        <div class="brand-row">
+            <img class="brand-logo-img" src="assets/nsw.png" width="60px" height="40px" alt="NSW Automation">
+            <span class="brand-name">NSW Automation Sdn. Bhd.</span>
+        </div>
+
+        <div class="user-bar" id="userBar"></div>
+
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Overview · Company structure</p>
+                <h1>Organization Chart</h1>
+                <p>Department hierarchy, managers, and staff — structure is maintained by IT; staff lists are pulled
+                    live from the tracker.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;">Dashboard</a>
+                <a class="btn btn-ghost" href="index.html" style="text-decoration:none;">← Back to tracker</a>
+                <button class="btn btn-primary" id="addRootDeptBtn" style="display:none;">+ Add department</button>
+            </div>
+        </div>
+
+        <div class="org-layout">
+            <div class="org-tree-card">
+                <h3>Structure</h3>
+                <div class="org-tree" id="orgTree"></div>
+            </div>
+            <div class="org-detail-card" id="orgDetail">
+                <div class="org-detail-empty">Select a department on the left to see its manager, sub-departments,
+                    and staff.</div>
+            </div>
+        </div>
+
+        <div class="app-footer">
+            © 2026 NSW Automation Sdn. Bhd. · Internal use only
+        </div>
+
+    </div>
+
+    <!-- Add/Edit department modal (IT only) -->
+    <div class="overlay" id="orgFormOverlay">
+        <div class="modal note-modal">
+            <div class="modal-head">
+                <h2 id="orgFormTitle">Add department</h2>
+                <button id="closeOrgFormModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" style="grid-template-columns:1fr;">
+                <div class="field full">
+                    <label>Department name <span class="req">*</span></label>
+                    <input type="text" id="org_name" placeholder="e.g. Operations - Production">
+                </div>
+                <div class="field full">
+                    <label>Parent department</label>
+                    <select id="org_parentId">
+                        <option value="">— Top level —</option>
+                    </select>
+                </div>
+                <div class="field full">
+                    <label>Manager (optional)</label>
+                    <input type="text" id="org_managerName" placeholder="e.g. KS Boo">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="cancelOrgFormBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveOrgFormBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/orgchart.js"></script>
+</body>
+
+</html>
